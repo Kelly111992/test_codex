@@ -1,6 +1,8 @@
 let display = document.getElementById('display');
+let historyList = document.getElementById('history-list');
 let currentInput = '0';
 let shouldResetDisplay = false;
+let calculationHistory = [];
 
 function updateDisplay() {
     display.textContent = currentInput;
@@ -46,6 +48,7 @@ function calculate() {
             currentInput = 'Error';
         } else {
             currentInput = result.toString();
+            addToHistory(currentInput, result);
         }
         
         shouldResetDisplay = true;
@@ -55,6 +58,36 @@ function calculate() {
         shouldResetDisplay = true;
         updateDisplay();
     }
+}
+
+function addToHistory(expression, result) {
+    const historyItem = {
+        expression: expression,
+        result: result,
+        timestamp: new Date().toLocaleTimeString()
+    };
+    
+    calculationHistory.unshift(historyItem);
+    
+    if (calculationHistory.length > 10) {
+        calculationHistory.pop();
+    }
+    
+    updateHistoryDisplay();
+}
+
+function updateHistoryDisplay() {
+    if (calculationHistory.length === 0) {
+        historyList.innerHTML = '<p class="history-empty">No hay cálculos aún</p>';
+        return;
+    }
+    
+    historyList.innerHTML = calculationHistory.map(item => `
+        <div class="history-item">
+            <span class="history-expression">${item.expression}</span>
+            <span class="history-result">= ${item.result}</span>
+        </div>
+    `).join('');
 }
 
 document.addEventListener('keydown', function(event) {
@@ -76,3 +109,4 @@ document.addEventListener('keydown', function(event) {
 });
 
 updateDisplay();
+updateHistoryDisplay();
